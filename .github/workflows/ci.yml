@@ -13,10 +13,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: sudo apt-get update && sudo apt-get install -y nftables iproute2 fio shellcheck
-      - run: pip install pytest ruff
+      - run: sudo apt-get update && sudo apt-get install -y nftables iproute2 fio shellcheck dnsmasq-base
+      - run: pip install pytest ruff pykickstart
       - run: ruff check src tests
       - run: shellcheck bin/node-validate
+      - name: PXE files render, kickstarts validate, dnsmasq accepts the config
+        run: |
+          sudo mkdir -p /srv/tftp
+          PYTHONPATH=src python -m ingestlab pxe render pxe/nodes.example.csv --subnet 10.20.0.0/24 --server 10.20.0.2 --out build/pxe
+          ksvalidator build/pxe/ks/*.cfg
+          dnsmasq --test -C build/pxe/dnsmasq.conf
       - name: Tests, as root so the network namespace test runs
         run: sudo -E env "PATH=$PATH" python -m pytest -q -rs
 

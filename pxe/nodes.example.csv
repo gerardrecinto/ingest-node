@@ -1,0 +1,3 @@
+hostname,mac,ip,bmc,state
+ingest01,52:54:00:aa:00:01,10.20.0.11,10.20.1.11,install
+ingest02,52:54:00:aa:00:02,10.20.0.12,10.20.1.12,local

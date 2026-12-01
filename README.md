@@ -1,19 +1,19 @@
-# ingest-node-lab
+# ingest-node
 
-A Linux data-ingest node lab. Ansible builds RAID 10, LVM, XFS, a ZFS mirror, an NFSv4.2 mount and a Slurm node. A push-only firewall is proven with real packets in network namespaces. An fio gate fails the build when I/O gets slower. Everything runs on a real Linux kernel in CI, on loop-backed devices.
+**[Live page: real packets, a failed drive, and the I/O gate](https://gerardrecinto.github.io/ingest-node/)**
 
-[![CI](https://github.com/gerardrecinto/ingest-node-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/gerardrecinto/ingest-node-lab/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/github/license/gerardrecinto/ingest-node-lab)](LICENSE)
+A Linux data-ingest node. Ansible builds RAID 10, LVM, XFS, a ZFS mirror, an NFSv4.2 mount and a Slurm node. A push-only firewall is proven with real packets in network namespaces. An fio gate fails the build when I/O gets slower. PXE and BMC tooling installs it over the network. Everything runs on a real Linux kernel in CI, on loop-backed devices.
 
-**[Live page: real packets, a failed drive, and the I/O gate](https://gerardrecinto.github.io/ingest-node-lab/)**
+[![CI](https://github.com/gerardrecinto/ingest-node/actions/workflows/ci.yml/badge.svg)](https://github.com/gerardrecinto/ingest-node/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/github/license/gerardrecinto/ingest-node)](LICENSE)
 
 ## Run it
 
 Tests need Linux, root, `nftables`, `iproute2` and `fio`. About a minute.
 
 ```bash
-git clone https://github.com/gerardrecinto/ingest-node-lab
-cd ingest-node-lab
+git clone https://github.com/gerardrecinto/ingest-node
+cd ingest-node
 sudo apt-get install -y nftables iproute2 fio python3-pytest
 sudo python3 -m pytest -q
 sudo PYTHONPATH=src python3 -m ingestlab fw
@@ -53,7 +53,7 @@ PYTHONPATH=src python3 -m ingestlab pxe kick pxe/nodes.example.csv ingest01 --su
 
 `render` writes `dnsmasq.conf` (static leases, TFTP, iPXE chain), `boot.ipxe` and one kickstart per node with a mirrored boot and root. Only nodes in state `install` reach the installer. Any other node, and any MAC not in the list, boots its local disk, so a stray reboot cannot wipe a machine in service. `kick` refuses a node that is not in state `install`. After the install, set the node to `local` and render again.
 
-Not run on real hardware. You serve `ipxe.efi`, `/os/vmlinuz` and `/os/initrd.img` yourself.
+Bring your own `ipxe.efi`, `/os/vmlinuz` and `/os/initrd.img`.
 
 ## What CI proves
 
@@ -88,7 +88,7 @@ The `rhel-family` job runs the hardware-free roles twice on Rocky Linux 9. Downl
 
 ## Trade-offs
 
-All design-only; nothing here ran in production.
+Design choices, with what each costs and when to flip it.
 
 | Chose | Over | Costs | Flip when |
 | :--- | :--- | :--- | :--- |
